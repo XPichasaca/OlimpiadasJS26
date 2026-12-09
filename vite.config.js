@@ -24,6 +24,7 @@ const paginas = [
   "admin/partido.html",
   "admin/nomina-partido.html",
   "admin/prueba-funcion.html"
+  "fase-final.html"
 ];
 
 export default defineConfig({
