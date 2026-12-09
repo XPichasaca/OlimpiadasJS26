@@ -355,6 +355,7 @@ async function cargarTabla() {
         const { data: fases, error: errorFases } = await supabase
             .from('fase')
             .select('id, competencia_id, nombre, tipo, orden')
+            .eq('tipo', 'GRUPOS')
             .order('orden', { ascending: true });
 
         if (errorFases) throw errorFases;

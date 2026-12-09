@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123c29">
+
+  <title>Reporte de Jugadores | Olimpiadas Juan Solano 2026</title>
+
+  <link rel="icon" href="./img/logss.png">
+
+  <style>
+    :root {
+      --verde: #174b32;
+      --verde2: #226c45;
+      --dorado: #d5a52b;
+      --fondo: #f3f6f3;
+      --texto: #24332a;
+      --borde: #dfe7e0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    .encabezado {
+      background: linear-gradient(120deg, #103b28, #216541);
+      color: white;
+      padding: 20px 5%;
+      border-bottom: 4px solid var(--dorado);
+    }
+
+    .encabezado-interior {
+      max-width: 1450px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .encabezado img {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      background: white;
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .encabezado h1 {
+      margin: 0 0 7px;
+      font-size: 25px;
+    }
+
+    .encabezado p {
+      margin: 0;
+      color: #e3ede5;
+      font-size: 14px;
+    }
+
+    .contenedor {
+      max-width: 1450px;
+      margin: 25px auto;
+      padding: 0 18px;
+    }
+
+    .titulo-seccion {
+      margin-bottom: 20px;
+    }
+
+    .titulo-seccion h2 {
+      color: var(--verde);
+      margin: 0 0 6px;
+      font-size: 25px;
+    }
+
+    .titulo-seccion p {
+      color: #718078;
+      margin: 0;
+    }
+
+    .estadisticas {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .estadistica {
+      background: white;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 3px 12px #183d2910;
+    }
+
+    .estadistica span {
+      display: block;
+      color: #718078;
+      font-size: 13px;
+      margin-bottom: 9px;
+    }
+
+    .estadistica strong {
+      color: var(--verde);
+      font-size: 30px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 12px #183d290a;
+    }
+
+    .filtros {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 13px;
+      margin-bottom: 17px;
+    }
+
+    .campo label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 7px;
+      color: #526258;
+    }
+
+    .campo input,
+    .campo select {
+      width: 100%;
+      height: 43px;
+      padding: 0 12px;
+      border: 1px solid #d8e1da;
+      border-radius: 7px;
+      outline: none;
+      background: white;
+      color: var(--texto);
+    }
+
+    .campo input:focus,
+    .campo select:focus {
+      border-color: var(--verde2);
+    }
+
+    .acciones {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 11px 17px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: .2s;
+    }
+
+    .btn:hover {
+      filter: brightness(.94);
+    }
+
+    .btn-verde {
+      background: var(--verde);
+      color: white;
+    }
+
+    .btn-dorado {
+      background: var(--dorado);
+      color: #29220e;
+    }
+
+    .btn-claro {
+      background: #edf2ee;
+      color: var(--verde);
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .vistas {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--borde);
+      padding-bottom: 12px;
+    }
+
+    .btn-vista {
+      background: #edf2ee;
+      color: var(--verde);
+      padding: 11px 18px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-vista.activo {
+      background: var(--verde);
+      color: white;
+    }
+
+    .resultados-cabecera {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 17px;
+    }
+
+    .resultados-cabecera h3 {
+      color: var(--verde);
+      margin: 0;
+    }
+
+    #contadorResultados {
+      color: #718078;
+      font-size: 13px;
+    }
+
+    .tabla-contenedor {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    th {
+      background: #edf3ee;
+      color: var(--verde);
+      padding: 13px 11px;
+      font-size: 12px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 11px;
+      border-bottom: 1px solid #e9eeea;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #f8faf8;
+    }
+
+    .foto-tabla {
+      width: 47px;
+      height: 53px;
+      object-fit: cover;
+      border-radius: 7px;
+      background: #edf2ee;
+    }
+
+    .numero {
+      display: inline-block;
+      background: var(--verde);
+      color: white;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-weight: bold;
+    }
+
+    .equipo-grupo {
+      margin-bottom: 22px;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+      break-inside: avoid;
+    }
+
+    .equipo-grupo-cabecera {
+      background: #edf3ee;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .equipo-grupo-cabecera img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      border-radius: 9px;
+      background: white;
+      padding: 4px;
+    }
+
+    .equipo-grupo-cabecera h3 {
+      margin: 0 0 5px;
+      color: var(--verde);
+    }
+
+    .equipo-grupo-cabecera p {
+      margin: 0;
+      font-size: 12px;
+      color: #66766b;
+    }
+
+    .jugadores-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .jugador-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--borde);
+      padding: 11px;
+      border-radius: 9px;
+      min-width: 0;
+    }
+
+    .jugador-card img {
+      width: 65px;
+      height: 75px;
+      object-fit: cover;
+      border-radius: 7px;
+      background: #edf2ee;
+      flex-shrink: 0;
+    }
+
+    .jugador-card h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--verde);
+    }
+
+    .jugador-card p {
+      margin: 3px 0;
+      font-size: 11px;
+      color: #65736a;
+    }
+
+    .estado-publico {
+      display: inline-block;
+      background: #e3f4e8;
+      color: #176437;
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .sin-resultados {
+      text-align: center;
+      padding: 45px 15px;
+      color: #758278;
+      background: #f8faf8;
+      border-radius: 10px;
+    }
+
+    .carga {
+      text-align: center;
+      padding: 30px;
+      color: var(--verde);
+      font-weight: bold;
+    }
+
+    .error {
+      color: #b42318;
+      background: #fff0ef;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 23px;
+      background: #123c29;
+      color: white;
+      margin-top: 35px;
+      font-size: 12px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media(max-width: 850px) {
+      .filtros {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .jugadores-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width: 550px) {
+      .estadisticas {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+
+      .estadistica {
+        padding: 13px;
+      }
+
+      .estadistica strong {
+        font-size: 24px;
+      }
+
+      .filtros {
+        grid-template-columns: 1fr;
+      }
+
+      .jugadores-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .encabezado h1 {
+        font-size: 18px;
+      }
+
+      .encabezado img {
+        width: 58px;
+        height: 58px;
+      }
+
+      .panel {
+        padding: 13px;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      .encabezado {
+        background: white !important;
+        color: #123c29 !important;
+        border-bottom: 2px solid #d5a52b;
+        print-color-adjust: exact;
+      }
+
+      .encabezado p {
+        color: #333;
+      }
+
+      .panel-filtros,
+      .acciones,
+      .vistas,
+      footer,
+      .btn-vista {
+        display: none !important;
+      }
+
+      .contenedor {
+        max-width: none;
+        margin: 10px;
+        padding: 0;
+      }
+
+      .estadisticas {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .equipo-grupo,
+      tr,
+      .jugador-card {
+        break-inside: avoid;
+      }
+
+      .jugadores-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .tabla-contenedor {
+        overflow: visible;
+      }
+
+      table {
+        min-width: 0;
+      }
+
+      th, td {
+        padding: 7px 5px;
+        font-size: 10px;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="encabezado">
+  <div class="encabezado-interior">
+    <img src="./img/logss.png" alt="Olimpiadas Juan Solano"
+      onerror="this.style.display='none'">
+
+    <div>
+      <h1>OLIMPIADAS JUAN SOLANO 2026</h1>
+      <p>Sistema oficial de consulta de jugadores habilitados</p>
+    </div>
+  </div>
+</header>
+
+<main class="contenedor">
+
+  <section class="titulo-seccion">
+    <h2>Reporte público de jugadores</h2>
+    <p>Consulta las nóminas oficiales de los equipos participantes.</p>
+  </section>
+
+  <section class="estadisticas">
+    <div class="estadistica">
+      <span>Total de jugadores habilitados</span>
+      <strong id="totalJugadores">0</strong>
+    </div>
+
+    <div class="estadistica">
+      <span>Equipos participantes</span>
+      <strong id="totalEquipos">0</strong>
+    </div>
+
+    <div class="estadistica">
+      <span>Competencias</span>
+      <strong id="totalCompetencias">0</strong>
+    </div>
+  </section>
+
+  <section class="panel panel-filtros">
+
+    <div class="filtros">
+
+      <div class="campo">
+        <label for="filtroDisciplina">Disciplina</label>
+        <select id="filtroDisciplina">
+          <option value="">Todas las disciplinas</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="filtroCategoria">Categoría</label>
+        <select id="filtroCategoria">
+          <option value="">Todas las categorías</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="filtroGenero">Género</label>
+        <select id="filtroGenero">
+          <option value="">Todos</option>
+          <option value="MASCULINO">Masculino</option>
+          <option value="FEMENINO">Femenino</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="filtroEquipo">Equipo</label>
+        <select id="filtroEquipo">
+          <option value="">Todos los equipos</option>
+        </select>
+      </div>
+
+      <div class="campo" style="grid-column:1/-1">
+        <label for="buscarJugador">Buscar jugador</label>
+        <input
+          type="search"
+          id="buscarJugador"
+          placeholder="Nombre, apellido o número de camiseta...">
+      </div>
+
+    </div>
+
+    <div class="acciones">
+      <button class="btn btn-verde" id="btnBuscar">
+        Buscar
+      </button>
+
+      <button class="btn btn-claro" id="btnLimpiar">
+        Limpiar filtros
+      </button>
+
+      <button class="btn btn-dorado" id="btnExcel">
+        Descargar Excel
+      </button>
+
+      <button class="btn btn-verde" id="btnImprimir">
+        Imprimir / PDF
+      </button>
+
+      <button class="btn btn-claro" id="btnActualizar">
+        Actualizar datos ↻
+      </button>
+    </div>
+
+  </section>
+
+  <div class="error" id="mensajeError"></div>
+
+  <section class="panel">
+
+    <div class="vistas">
+      <button class="btn-vista activo" data-vista="general">
+        Todos los jugadores
+      </button>
+
+      <button class="btn-vista" data-vista="equipos">
+        Nóminas por equipo
+      </button>
+    </div>
+
+    <div class="resultados-cabecera">
+      <h3 id="tituloResultados">Jugadores habilitados</h3>
+      <span id="contadorResultados">0 jugadores</span>
+    </div>
+
+    <div id="cargando" class="carga">
+      Cargando jugadores...
+    </div>
+
+    <div id="sinResultados" class="sin-resultados" hidden>
+      <strong>No se encontraron jugadores.</strong>
+      <p>Intenta cambiar los filtros de búsqueda.</p>
+    </div>
+
+    <div id="vistaGeneral" class="tabla-contenedor" hidden>
+      <table id="tablaJugadores">
+        <thead>
+          <tr>
+            <th>Foto</th>
+            <th>N.º</th>
+            <th>Jugador</th>
+            <th>Equipo</th>
+            <th>Disciplina</th>
+            <th>Categoría</th>
+            <th>Posición</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoJugadores"></tbody>
+      </table>
+    </div>
+
+    <div id="vistaEquipos" hidden></div>
+
+  </section>
+
+</main>
+
+<footer>
+  Comuna Quilloac | Olimpiadas Juan Solano 2026
+  <br><br>
+  Sistema de consulta pública de jugadores
+</footer>
+
+<script type="module" src="./js/reporte-jugadores.js"></script>
+
+</body>
+</html>

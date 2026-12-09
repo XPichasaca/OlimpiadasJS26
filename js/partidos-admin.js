@@ -798,6 +798,7 @@ async function obtenerFaseInicial(idCompetencia) {
     .from("fase")
     .select("id, competencia_id, nombre, tipo, orden")
     .eq("competencia_id", Number(idCompetencia))
+    .eq("tipo", "GRUPOS")
     .order("orden", { ascending: true });
 
   if (error) {
@@ -1004,7 +1005,7 @@ async function cargarPartidos() {
 
     const { data: fases, error: errorFases } = await supabase
       .from("fase")
-      .select("id, nombre, orden")
+      .select("id, nombre, tipo, orden")
       .eq("competencia_id", Number(idCompetencia))
       .order("orden", { ascending: true });
 
@@ -1038,7 +1039,11 @@ async function cargarPartidos() {
         cancha,
         estado,
         observacion,
-        fase:fase_id(nombre, orden)
+        goles_local,
+        goles_visitante,
+        penales_local,
+        penales_visitante,
+        fase:fase_id(nombre, orden, tipo)
       `)
       .in("fase_id", idsFases)
       .order("fecha", {
@@ -1192,6 +1197,32 @@ function renderizarPartidos() {
         </td>
 
         <td>
+          ${
+            p.fase?.tipo === "FASE_FINAL"
+              ? `
+                <div class="penales-campos">
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    id="penales-local-${p.id}"
+                    value="${escapar(p.penales_local ?? "")}"
+                    placeholder="Pen. local"
+                    aria-label="Penales equipo local"
+                  >
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    id="penales-visitante-${p.id}"
+                    value="${escapar(p.penales_visitante ?? "")}"
+                    placeholder="Pen. visitante"
+                    aria-label="Penales equipo visitante"
+                  >
+                </div>
+              `
+              : ""
+          }
           <button
             type="button"
             class="btn btn-verde"
@@ -1217,33 +1248,109 @@ function renderizarPartidos() {
 async function guardarProgramacion(idPartido, boton) {
   const fecha = $(`fecha-${idPartido}`)?.value || null;
   const hora = $(`hora-${idPartido}`)?.value || null;
-  const cancha =
-    $(`cancha-${idPartido}`)?.value.trim() || null;
+  const cancha = $(`cancha-${idPartido}`)?.value.trim() || null;
   const estado = $(`estado-${idPartido}`)?.value;
 
-  if (!estado) {
-    mostrarAviso(
-      "Selecciona un estado válido.",
-      "warning"
-    );
+  const penalesLocalInput = $(`penales-local-${idPartido}`);
+  const penalesVisitanteInput = $(`penales-visitante-${idPartido}`);
 
+  const penalesLocal = penalesLocalInput?.value.trim() === ""
+    ? null
+    : Number(penalesLocalInput?.value);
+
+  const penalesVisitante = penalesVisitanteInput?.value.trim() === ""
+    ? null
+    : Number(penalesVisitanteInput?.value);
+
+  const partidoActual = partidosActuales.find(
+    p => Number(p.id) === Number(idPartido)
+  );
+
+  const esEliminacion = partidoActual?.fase?.tipo === "FASE_FINAL";
+
+  if (!estado) {
+    mostrarAviso("Selecciona un estado válido.", "warning");
     return;
+  }
+
+  if (esEliminacion) {
+    const golesLocal = partidoActual.goles_local;
+    const golesVisitante = partidoActual.goles_visitante;
+    const marcadorCompleto =
+      golesLocal !== null && golesLocal !== undefined &&
+      golesVisitante !== null && golesVisitante !== undefined;
+
+    if (
+      marcadorCompleto &&
+      Number(golesLocal) === Number(golesVisitante) &&
+      normalizarTexto(estado) === "FINALIZADO"
+    ) {
+      if (
+        penalesLocal === null ||
+        penalesVisitante === null ||
+        !Number.isInteger(penalesLocal) ||
+        !Number.isInteger(penalesVisitante) ||
+        penalesLocal < 0 ||
+        penalesVisitante < 0
+      ) {
+        mostrarAviso(
+          "El partido está empatado. Registra los penales de ambos equipos.",
+          "warning"
+        );
+        return;
+      }
+
+      if (penalesLocal === penalesVisitante) {
+        mostrarAviso(
+          "La tanda de penales debe tener un ganador.",
+          "warning"
+        );
+        return;
+      }
+    }
+
+    if (
+      penalesLocal !== null &&
+      (!Number.isInteger(penalesLocal) || penalesLocal < 0)
+    ) {
+      mostrarAviso("Los penales del equipo local deben ser un entero no negativo.", "warning");
+      return;
+    }
+
+    if (
+      penalesVisitante !== null &&
+      (!Number.isInteger(penalesVisitante) || penalesVisitante < 0)
+    ) {
+      mostrarAviso("Los penales del equipo visitante deben ser un entero no negativo.", "warning");
+      return;
+    }
   }
 
   if (boton) boton.disabled = true;
 
   try {
+    const actualizacion = {
+      fecha,
+      hora,
+      cancha,
+      estado
+    };
+
+    if (esEliminacion) {
+      actualizacion.penales_local = penalesLocal;
+      actualizacion.penales_visitante = penalesVisitante;
+    }
+
     const { error } = await supabase
       .from("partido")
-      .update({
-        fecha,
-        hora,
-        cancha,
-        estado
-      })
+      .update(actualizacion)
       .eq("id", idPartido);
 
     if (error) throw error;
+
+    if (esEliminacion && normalizarTexto(estado) === "FINALIZADO") {
+      await avanzarFaseFinal(partidoActual.fase_id);
+    }
 
     mostrarAviso(
       "La programación del partido se actualizó correctamente.",
@@ -1260,6 +1367,335 @@ async function guardarProgramacion(idPartido, boton) {
       (error.message || String(error)),
       "danger"
     );
+  } finally {
+    if (boton) boton.disabled = false;
+  }
+}
+
+
+// =====================================================
+// FASE FINAL: CLASIFICACIÓN, REPECHAJES Y PROGRESIÓN
+// =====================================================
+
+function esPartidoFinalizado(partido) {
+  return ["FINALIZADO", "FINALIZADA"].includes(normalizarTexto(partido.estado));
+}
+
+function ganadorYPerdedor(partido) {
+  const gl = partido.goles_local;
+  const gv = partido.goles_visitante;
+
+  if (gl === null || gl === undefined || gv === null || gv === undefined) {
+    return null;
+  }
+
+  if (Number(gl) > Number(gv)) {
+    return { ganador: Number(partido.equipo_local_id), perdedor: Number(partido.equipo_visitante_id) };
+  }
+
+  if (Number(gv) > Number(gl)) {
+    return { ganador: Number(partido.equipo_visitante_id), perdedor: Number(partido.equipo_local_id) };
+  }
+
+  const pl = partido.penales_local;
+  const pv = partido.penales_visitante;
+
+  if (pl === null || pl === undefined || pv === null || pv === undefined || Number(pl) === Number(pv)) {
+    return null;
+  }
+
+  return Number(pl) > Number(pv)
+    ? { ganador: Number(partido.equipo_local_id), perdedor: Number(partido.equipo_visitante_id) }
+    : { ganador: Number(partido.equipo_visitante_id), perdedor: Number(partido.equipo_local_id) };
+}
+
+async function obtenerClasificacionGrupos(idCompetencia) {
+  const { data: asignaciones, error: errorGrupos } = await supabase
+    .from("grupo_equipo")
+    .select("id, competencia_id, inscripcion_equipo_id, grupo, sorteo_orden")
+    .eq("competencia_id", Number(idCompetencia));
+
+  if (errorGrupos) throw errorGrupos;
+
+  const grupoA = (asignaciones || []).filter(g => normalizarTexto(g.grupo) === "A");
+  const grupoB = (asignaciones || []).filter(g => normalizarTexto(g.grupo) === "B");
+
+  if (grupoA.length < 3 || grupoB.length < 3) {
+    throw new Error("Cada grupo debe tener al menos tres equipos para crear los repechajes.");
+  }
+
+  const { data: fases, error: errorFases } = await supabase
+    .from("fase")
+    .select("id, tipo")
+    .eq("competencia_id", Number(idCompetencia))
+    .eq("tipo", "GRUPOS");
+
+  if (errorFases) throw errorFases;
+
+  const faseIds = (fases || []).map(f => f.id);
+  if (!faseIds.length) throw new Error("No existe una fase de grupos para esta competencia.");
+
+  const { data: partidos, error: errorPartidos } = await supabase
+    .from("partido")
+    .select("id, estado, observacion, equipo_local_id, equipo_visitante_id, goles_local, goles_visitante")
+    .in("fase_id", faseIds);
+
+  if (errorPartidos) throw errorPartidos;
+
+  if (!partidos?.length) {
+    throw new Error("Primero debes generar los partidos de grupos.");
+  }
+
+  const pendientes = partidos.filter(p =>
+    !esPartidoFinalizado(p) ||
+    p.goles_local === null || p.goles_local === undefined ||
+    p.goles_visitante === null || p.goles_visitante === undefined
+  );
+  if (pendientes.length) {
+    throw new Error(`Todavía hay ${pendientes.length} partido(s) de grupos sin finalizar o sin marcador completo.`);
+  }
+
+  const idsEquipos = [...new Set((asignaciones || []).map(g => Number(g.inscripcion_equipo_id)))];
+  const { data: inscripciones, error: errorInscripciones } = await supabase
+    .from("inscripcion_equipo")
+    .select("id, equipo:equipo_id(nombre)")
+    .in("id", idsEquipos);
+  if (errorInscripciones) throw errorInscripciones;
+
+  const nombresEquipos = new Map((inscripciones || []).map(i => [
+    Number(i.id), i.equipo?.nombre || `Inscripción ${i.id}`
+  ]));
+
+  const tablaPorGrupo = new Map();
+
+  for (const equipo of asignaciones || []) {
+    const grupo = normalizarTexto(equipo.grupo);
+    if (!["A", "B"].includes(grupo)) continue;
+
+    if (!tablaPorGrupo.has(grupo)) tablaPorGrupo.set(grupo, new Map());
+
+    tablaPorGrupo.get(grupo).set(Number(equipo.inscripcion_equipo_id), {
+      id: Number(equipo.inscripcion_equipo_id),
+      nombre: nombresEquipos.get(Number(equipo.inscripcion_equipo_id)) || `Inscripción ${equipo.inscripcion_equipo_id}`,
+      pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, pts: 0
+    });
+  }
+
+  for (const partido of partidos) {
+    const m = String(partido.observacion || "").match(/\bGrupo\s+([AB])\b/i);
+    if (!m) continue;
+
+    const grupo = m[1].toUpperCase();
+    const tabla = tablaPorGrupo.get(grupo);
+    const local = tabla?.get(Number(partido.equipo_local_id));
+    const visitante = tabla?.get(Number(partido.equipo_visitante_id));
+
+    if (!local || !visitante) continue;
+
+    const gl = Number(partido.goles_local ?? 0);
+    const gv = Number(partido.goles_visitante ?? 0);
+
+    local.pj++; visitante.pj++;
+    local.gf += gl; local.gc += gv;
+    visitante.gf += gv; visitante.gc += gl;
+
+    if (gl > gv) {
+      local.pg++; local.pts += 3; visitante.pp++;
+    } else if (gv > gl) {
+      visitante.pg++; visitante.pts += 3; local.pp++;
+    } else {
+      local.pe++; visitante.pe++; local.pts++; visitante.pts++;
+    }
+  }
+
+  const ordenar = lista => [...lista.values()].sort((a, b) =>
+    (b.pts - a.pts) ||
+    ((b.gf - b.gc) - (a.gf - a.gc)) ||
+    (b.gf - a.gf) ||
+    (b.pg - a.pg) ||
+    a.nombre.localeCompare(b.nombre, "es")
+  );
+
+  const posicionesA = ordenar(tablaPorGrupo.get("A"));
+  const posicionesB = ordenar(tablaPorGrupo.get("B"));
+
+  return { A: posicionesA, B: posicionesB };
+}
+
+async function obtenerOCrearFaseFinal(idCompetencia) {
+  const { data: existentes, error } = await supabase
+    .from("fase")
+    .select("id, competencia_id, nombre, tipo, orden")
+    .eq("competencia_id", Number(idCompetencia))
+    .eq("tipo", "FASE_FINAL")
+    .limit(1);
+
+  if (error) throw error;
+  if (existentes?.length) return existentes[0];
+
+  const { data, error: errorCrear } = await supabase
+    .from("fase")
+    .insert({
+      competencia_id: Number(idCompetencia),
+      nombre: "Fase final",
+      tipo: "FASE_FINAL",
+      orden: 2
+    })
+    .select("id, competencia_id, nombre, tipo, orden")
+    .single();
+
+  if (errorCrear) {
+    throw new Error(
+      "No se pudo crear la fase final. Verifica que fase.tipo permita el valor FASE_FINAL. " +
+      errorCrear.message
+    );
+  }
+
+  return data;
+}
+
+async function obtenerPartidosFaseFinal(idFase) {
+  const { data, error } = await supabase
+    .from("partido")
+    .select("id, fase_id, equipo_local_id, equipo_visitante_id, estado, observacion, goles_local, goles_visitante, penales_local, penales_visitante")
+    .eq("fase_id", Number(idFase));
+
+  if (error) throw error;
+  return data || [];
+}
+
+async function crearPartidoFinalSiNoExiste(faseId, etiqueta, localId, visitanteId) {
+  if (!localId || !visitanteId) return false;
+
+  const { data: existente, error: errorBuscar } = await supabase
+    .from("partido")
+    .select("id")
+    .eq("fase_id", Number(faseId))
+    .eq("observacion", etiqueta)
+    .limit(1);
+
+  if (errorBuscar) throw errorBuscar;
+  if (existente?.length) return false;
+
+  const { error } = await supabase
+    .from("partido")
+    .insert({
+      fase_id: Number(faseId),
+      equipo_local_id: Number(localId),
+      equipo_visitante_id: Number(visitanteId),
+      estado: "PROGRAMADO",
+      observacion: etiqueta,
+      creado_por: usuarioActual?.id || null
+    });
+
+  if (error) throw error;
+  return true;
+}
+
+async function avanzarFaseFinal(idFaseFinal = null) {
+  const idCompetencia = obtenerCompetenciaSeleccionada();
+  if (!idCompetencia) return;
+
+  const faseFinal = idFaseFinal
+    ? { id: Number(idFaseFinal) }
+    : await obtenerOCrearFaseFinal(idCompetencia);
+
+  const partidos = await obtenerPartidosFaseFinal(faseFinal.id);
+  const porEtiqueta = new Map(partidos.map(p => [String(p.observacion || ""), p]));
+  let cambios = 0;
+
+  const repechaje1 = porEtiqueta.get("REPECHAJE 1");
+  const repechaje2 = porEtiqueta.get("REPECHAJE 2");
+
+  if (repechaje1 && repechaje2) {
+    const r1 = esPartidoFinalizado(repechaje1) ? ganadorYPerdedor(repechaje1) : null;
+    const r2 = esPartidoFinalizado(repechaje2) ? ganadorYPerdedor(repechaje2) : null;
+
+    const semi1 = porEtiqueta.get("SEMIFINAL 1");
+    const semi2 = porEtiqueta.get("SEMIFINAL 2");
+
+    if (r1 && r2) {
+      // Los primeros de grupo avanzan directamente a semifinales.
+      const { data: gruposDB, error } = await supabase
+        .from("grupo_equipo")
+        .select("inscripcion_equipo_id, grupo")
+        .eq("competencia_id", Number(idCompetencia));
+
+      if (error) throw error;
+
+      const ranking = await obtenerClasificacionGrupos(idCompetencia);
+      const primeroA = ranking.A[0]?.id;
+      const primeroB = ranking.B[0]?.id;
+
+      cambios += Number(await crearPartidoFinalSiNoExiste(
+        faseFinal.id, "SEMIFINAL 1", primeroA, r1.ganador
+      ));
+      cambios += Number(await crearPartidoFinalSiNoExiste(
+        faseFinal.id, "SEMIFINAL 2", primeroB, r2.ganador
+      ));
+    }
+
+    const partidosActualizados = await obtenerPartidosFaseFinal(faseFinal.id);
+    const mapa = new Map(partidosActualizados.map(p => [String(p.observacion || ""), p]));
+    const s1 = mapa.get("SEMIFINAL 1");
+    const s2 = mapa.get("SEMIFINAL 2");
+
+    if (s1 && s2 && esPartidoFinalizado(s1) && esPartidoFinalizado(s2)) {
+      const res1 = ganadorYPerdedor(s1);
+      const res2 = ganadorYPerdedor(s2);
+
+      if (res1 && res2) {
+        cambios += Number(await crearPartidoFinalSiNoExiste(
+          faseFinal.id, "TERCER LUGAR", res1.perdedor, res2.perdedor
+        ));
+        cambios += Number(await crearPartidoFinalSiNoExiste(
+          faseFinal.id, "FINAL", res1.ganador, res2.ganador
+        ));
+      }
+    }
+  }
+
+  if (cambios) {
+    mostrarAviso(`Se actualizaron los cruces de fase final (${cambios} partido(s) nuevo(s)).`, "success");
+  }
+}
+
+async function generarFaseFinal() {
+  const idCompetencia = $("competenciaPartidos")?.value || competenciaId;
+
+  if (!idCompetencia) {
+    mostrarAviso("Selecciona una competencia.", "warning");
+    return;
+  }
+
+  const boton = $("btnGenerarFaseFinal");
+  if (boton) boton.disabled = true;
+
+  try {
+    mostrarAviso("Calculando posiciones para la fase final...", "info");
+
+    const ranking = await obtenerClasificacionGrupos(idCompetencia);
+    const faseFinal = await obtenerOCrearFaseFinal(idCompetencia);
+
+    let creados = 0;
+    creados += Number(await crearPartidoFinalSiNoExiste(
+      faseFinal.id, "REPECHAJE 1", ranking.B[1]?.id, ranking.A[2]?.id
+    ));
+    creados += Number(await crearPartidoFinalSiNoExiste(
+      faseFinal.id, "REPECHAJE 2", ranking.A[1]?.id, ranking.B[2]?.id
+    ));
+
+    await cargarPartidos();
+
+    mostrarAviso(
+      creados
+        ? `Fase final creada: ${creados} repechaje(s).`
+        : "Los repechajes ya estaban creados. No se duplicaron partidos.",
+      "success"
+    );
+  } catch (error) {
+    console.error("Error generando fase final:", error);
+    mostrarAviso(error.message || String(error), "danger");
   } finally {
     if (boton) boton.disabled = false;
   }
@@ -1367,6 +1803,11 @@ function conectarEventos() {
   $("btnGenerarCalendario")?.addEventListener(
     "click",
     generarCalendario
+  );
+
+  $("btnGenerarFaseFinal")?.addEventListener(
+    "click",
+    generarFaseFinal
   );
 
   $("btnCargarPartidos")?.addEventListener(

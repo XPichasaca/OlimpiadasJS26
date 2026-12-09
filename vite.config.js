@@ -11,6 +11,7 @@ const paginas = [
   "registro.html",
   "tabla.html",
   "goleadores-tarjeta.html",
+   "reporte-jugadores.html",
   "admin/index.html",
   "admin/competencias.html",
   "admin/equipos.html",

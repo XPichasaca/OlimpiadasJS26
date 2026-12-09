@@ -413,6 +413,22 @@
       border-radius: 6px;
     }
 
+    #tablaPartidos .penales-campos {
+      display: flex;
+      gap: 5px;
+      min-width: 180px;
+      margin-bottom: 7px;
+    }
+
+    #tablaPartidos .penales-campos input {
+      min-width: 0;
+      width: 50%;
+    }
+
+    #tablaPartidos [data-guardar-partido] {
+      white-space: nowrap;
+    }
+
     .pie {
       max-width: 1500px;
       margin: 30px auto;
@@ -978,6 +994,14 @@
             <button type="button" id="btnGenerarCalendario" class="btn btn-dorado">
               Generar calendario
             </button>
+
+            <button type="button" id="btnGenerarFaseFinal" class="btn btn-verde">
+              Generar fase final
+            </button>
+
+            <a class="btn btn-secundario" href="../fase-final.html" target="_blank" rel="noopener">
+              Ver fase final pública
+            </a>
           </div>
 
           <p class="texto-secundario">

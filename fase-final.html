@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101510">
+
+  <title>Fase Final | Olimpiadas Juan Solano 2026</title>
+
+  <style>
+    :root {
+      --fondo: #101510;
+      --panel: #191f19;
+      --panel2: #222a22;
+      --dorado: #e3bd56;
+      --verde: #16864b;
+      --texto: #f5f5ed;
+      --suave: #b9c1b8;
+      --borde: #3a4538;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* CABECERA */
+
+    .cabecera {
+      background: #090c09;
+      border-bottom: 2px solid var(--dorado);
+    }
+
+    .cabecera-interior,
+    .navegacion-interior,
+    .contenedor,
+    .pie-interior {
+      width: min(1400px, 94%);
+      margin: 0 auto;
+    }
+
+    .cabecera-interior {
+      min-height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 15px 0;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .marca img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    .marca h1 {
+      margin: 0;
+      color: var(--dorado);
+      font-size: clamp(1.15rem, 3vw, 1.8rem);
+    }
+
+    .marca p {
+      margin: 4px 0 0;
+      color: var(--suave);
+      font-size: .9rem;
+    }
+
+    .enlace-inicio {
+      padding: 10px 14px;
+      border: 1px solid var(--borde);
+      border-radius: 9px;
+      white-space: nowrap;
+      font-size: .9rem;
+    }
+
+    .enlace-inicio:hover {
+      background: var(--panel2);
+      border-color: var(--dorado);
+    }
+
+    /* MENÚ */
+
+    .navegacion {
+      background: #151a15;
+      border-top: 1px solid #242b24;
+    }
+
+    .navegacion-interior {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+    }
+
+    .navegacion a {
+      display: inline-block;
+      padding: 9px 13px;
+      border-radius: 7px;
+      color: #dce2d9;
+      font-size: .92rem;
+    }
+
+    .navegacion a:hover,
+    .navegacion a.activo {
+      background: var(--verde);
+      color: white;
+    }
+
+    /* PRESENTACIÓN */
+
+    .hero {
+      background:
+        radial-gradient(ellipse at top right, #285a35 0, transparent 45%),
+        linear-gradient(135deg, #1b281b, #101510 75%);
+      border-bottom: 1px solid var(--borde);
+    }
+
+    .hero-interior {
+      width: min(1400px, 94%);
+      margin: auto;
+      padding: 30px 0;
+    }
+
+    .etiqueta {
+      display: inline-block;
+      color: var(--dorado);
+      border: 1px solid #8c7130;
+      border-radius: 30px;
+      padding: 5px 12px;
+      font-weight: bold;
+      font-size: .78rem;
+      letter-spacing: 1px;
+    }
+
+    .hero h2 {
+      margin: 12px 0 5px;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--suave);
+    }
+
+    /* CONTENIDO */
+
+    .contenedor {
+      padding: 25px 0 45px;
+    }
+
+    #contenido {
+      width: 100%;
+      max-width: 1500px;
+      margin: auto;
+      padding: 0;
+    }
+
+    .estado {
+      text-align: center;
+      color: var(--suave);
+      font-size: 12px;
+      margin-top: 20px;
+    }
+
+    /* ESTILOS DE LA LLAVE */
+
+    .encabezado-copa {
+      background: linear-gradient(110deg, #191f19, #222a22) !important;
+      border: 1px solid var(--dorado) !important;
+      border-radius: 13px !important;
+      color: var(--texto) !important;
+    }
+
+    .texto-encabezado h1 {
+      color: var(--dorado) !important;
+    }
+
+    .texto-encabezado p {
+      color: var(--suave) !important;
+    }
+
+    .genero {
+      background: linear-gradient(145deg, #191f19, #141a14) !important;
+      border: 1px solid var(--borde) !important;
+      border-radius: 15px !important;
+      box-shadow: 0 8px 25px #0005;
+    }
+
+    .titulo-genero {
+      background: #222a22 !important;
+      border: 1px solid var(--verde);
+      border-left: 4px solid var(--dorado);
+      color: var(--texto) !important;
+    }
+
+    .titulo-genero h2 {
+      color: var(--dorado) !important;
+    }
+
+    .titulo-genero small {
+      color: var(--suave) !important;
+    }
+
+    .masculino .titulo-genero,
+    .femenino .titulo-genero {
+      background: #222a22 !important;
+    }
+
+    .ronda {
+      background: #191f19 !important;
+      border: 1px solid var(--borde);
+    }
+
+    .ronda > h3 {
+      color: var(--dorado) !important;
+      border-bottom-color: var(--verde) !important;
+    }
+
+    .partido {
+      background: #222a22 !important;
+      border: 1px solid #465344 !important;
+      box-shadow: 0 3px 9px #0005 !important;
+    }
+
+    .partido-nombre {
+      background: #303b30 !important;
+      color: var(--dorado) !important;
+    }
+
+    .equipo {
+      background: #191f19 !important;
+    }
+
+    .equipo img,
+    .escudo-vacio {
+      background: #fff !important;
+      border: 1px solid #596456 !important;
+    }
+
+    .nombre {
+      color: #f5f5ed !important;
+    }
+
+    .equipo strong {
+      background: var(--verde) !important;
+      color: white !important;
+    }
+
+    .vs {
+      background: var(--dorado) !important;
+      color: #101510 !important;
+    }
+
+    .detalle {
+      background: #303b30 !important;
+      color: #d5ded2 !important;
+    }
+
+    /* FEMENINO: MISMA IDENTIDAD INSTITUCIONAL */
+
+    .femenino .titulo-genero {
+      border-left-color: #dca5c8;
+    }
+
+    .femenino .ronda > h3 {
+      color: #e3bd56 !important;
+    }
+
+    .femenino .partido-nombre {
+      background: #303b30 !important;
+      color: #e3bd56 !important;
+    }
+
+    .femenino .equipo strong {
+      background: #743b69 !important;
+    }
+
+    /* GRAN FINAL */
+
+    .final-card {
+      background: linear-gradient(145deg, #3a321e, #191f19) !important;
+      border: 2px solid var(--dorado) !important;
+      box-shadow: 0 5px 18px #0007 !important;
+    }
+
+    .final-card > h3 {
+      color: var(--dorado) !important;
+    }
+
+    .final-card .partido-nombre {
+      background: #4a3d20 !important;
+      color: #ffe49b !important;
+    }
+
+    .final-card .equipo strong {
+      background: #a77a16 !important;
+    }
+
+    .campeon {
+      color: var(--dorado) !important;
+    }
+
+    /* TERCER LUGAR */
+
+    .tercer-lugar {
+      background: #222a22 !important;
+      border: 1px solid var(--dorado) !important;
+    }
+
+    .tercer-lugar > h3 {
+      color: var(--dorado) !important;
+    }
+
+    /* MENSAJES */
+
+    .mensaje {
+      background: #191f19 !important;
+      color: var(--suave) !important;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+    }
+
+    /* PIE */
+
+    .pie {
+      padding: 25px 0;
+      text-align: center;
+      color: var(--suave);
+      background: #090c09;
+      border-top: 1px solid var(--borde);
+      font-size: .85rem;
+    }
+
+    .pie strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--dorado);
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 600px) {
+      .cabecera-interior {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .marca img {
+        width: 55px;
+        height: 55px;
+      }
+
+      .navegacion-interior {
+        gap: 2px;
+      }
+
+      .navegacion a {
+        padding: 8px;
+        font-size: .82rem;
+      }
+
+      .hero-interior {
+        padding: 23px 0;
+      }
+
+      .contenedor {
+        width: 96%;
+      }
+    }
+
+/* =========================================
+   FONDO DEPORTIVO DENTRO DE LAS LLAVES
+   ========================================= */
+
+body .genero .llave {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid #526747;
+  border-radius: 15px;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(227, 189, 86, .20),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      rgba(22, 134, 75, .40),
+      transparent 50%
+    ),
+    linear-gradient(
+      135deg,
+      #0b1d12,
+      #142b1a 45%,
+      #0b1d12
+    );
+
+  box-shadow:
+    inset 0 0 45px rgba(0, 0, 0, .65),
+    0 5px 20px rgba(0, 0, 0, .35);
+}
+
+/* Líneas decorativas de cancha */
+
+body .genero .llave::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid rgba(227, 189, 86, .18);
+  border-radius: 12px;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent 49.8%,
+      rgba(255,255,255,.10) 50%,
+      transparent 50.2%
+    ),
+    radial-gradient(
+      circle at center,
+      transparent 0,
+      transparent 65px,
+      rgba(255,255,255,.10) 66px,
+      transparent 67px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 45px,
+      rgba(255,255,255,.025) 46px,
+      transparent 47px
+    );
+}
+
+/* Iluminación de estadio */
+
+body .genero .llave::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 5% 0%,
+      rgba(255,255,220,.16),
+      transparent 28%
+    ),
+    radial-gradient(
+      ellipse at 95% 0%,
+      rgba(255,255,220,.16),
+      transparent 28%
+    );
+}
+
+/* Tarjetas por encima del fondo */
+
+body .genero .llave .rama,
+body .genero .llave .ronda-centro {
+  position: relative;
+  z-index: 1;
+}
+
+/* Paneles más deportivos */
+
+body .genero .llave .ronda {
+  background: rgba(18, 34, 21, .92) !important;
+  border-color: rgba(227, 189, 86, .55);
+  box-shadow: 0 4px 12px rgba(0,0,0,.35);
+}
+
+/* Final destacada */
+
+body .genero .llave .final-card {
+  background: linear-gradient(
+    145deg,
+    rgba(70, 55, 23, .97),
+    rgba(18, 31, 19, .97)
+  ) !important;
+  border: 2px solid #e3bd56 !important;
+}
+
+/* Tercer lugar */
+
+body .genero .llave .tercer-lugar {
+  background: rgba(25, 39, 25, .96) !important;
+}
+
+/* Adaptación para celulares */
+
+@media (max-width: 550px) {
+  body .genero .llave {
+    padding: 10px;
+  }
+
+  body .genero .llave::before {
+    inset: 6px;
+  }
+}
+
+  </style>
+</head>
+
+<body>
+
+  <!-- CABECERA INSTITUCIONAL -->
+
+  <header class="cabecera">
+    <div class="cabecera-interior">
+
+      <div class="marca">
+        <img
+          src="./img/logss.png"
+          alt="Logo Olimpiadas Juan Solano"
+          onerror="this.style.display='none'"
+        >
+
+        <div>
+          <h1>Olimpiadas Juan Solano 2026</h1>
+          <p>Resultados y clasificación de los equipos</p>
+        </div>
+      </div>
+
+      <a class="enlace-inicio" href="./index.html">
+        ← Página principal
+      </a>
+
+    </div>
+
+    <!-- NAVEGACIÓN -->
+
+    <nav class="navegacion">
+      <div class="navegacion-interior">
+
+        <a href="./index.html">Inicio</a>
+        <a href="./equipos.html">Equipos</a>
+        <a href="./partidos.html">Partidos</a>
+        <a href="./tabla.html">Tabla de posiciones</a>
+        <a href="./fase-final.html" class="activo">Fase Final</a>
+        <a href="./jugadores.html">Jugadores</a>
+        <a href="./noticias.html">Noticias</a>
+
+      </div>
+    </nav>
+  </header>
+
+  <!-- PRESENTACIÓN -->
+
+  <section class="hero">
+    <div class="hero-interior">
+
+      <span class="etiqueta">CAMPEONATO 2026</span>
+
+      <h2>🏆 Fase Final</h2>
+
+      <p>
+        Consulte los repechajes, semifinales, tercer lugar
+        y la gran final de las Olimpiadas Juan Solano 2026.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- CONTENIDO DINÁMICO -->
+
+  <main class="contenedor">
+
+    <div id="contenido">
+      <div class="mensaje">
+        ⚽ Consultando llaves del campeonato...
+      </div>
+    </div>
+
+    <div id="estado" class="estado">
+      Actualizando información...
+    </div>
+
+  </main>
+
+  <!-- PIE -->
+
+  <footer class="pie">
+    <div class="pie-interior">
+      <strong>Olimpiadas Juan Solano 2026</strong>
+      Comuna Quilloac<br>
+      Información oficial del campeonato
+    </div>
+  </footer>
+
+  <script type="module" src="./js/fase-final.js"></script>
+
+</body>
+</html>
