@@ -12,6 +12,7 @@ const paginas = [
   "tabla.html",
   "goleadores-tarjeta.html",
    "reporte-jugadores.html",
+   "fase-final.html",
   "admin/index.html",
   "admin/competencias.html",
   "admin/equipos.html",
@@ -24,7 +25,7 @@ const paginas = [
   "admin/partido.html",
   "admin/nomina-partido.html",
   "admin/prueba-funcion.html"
-  "fase-final.html"
+  
 ];
 
 export default defineConfig({
