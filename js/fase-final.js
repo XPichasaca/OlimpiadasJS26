@@ -1,4 +1,3 @@
-
 import { supabase } from "./supabase.js";
 
 const $ = id => document.getElementById(id);
@@ -258,6 +257,38 @@ function aplicarEstilos() {
       color: #52657a;
       font-size: 9px;
       font-weight: 900;
+    }
+
+    /* FECHA Y HORA DE CADA ENCUENTRO */
+    .programacion {
+      margin: 7px 0;
+      padding: 8px 4px;
+      border-radius: 7px;
+      background: #eaf3ff;
+      border: 1px solid #c8dcf3;
+      text-align: center;
+      color: #17446d;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1.6;
+    }
+
+    .programacion .fecha {
+      display: block;
+      color: #17446d;
+    }
+
+    .programacion .hora {
+      display: block;
+      color: #bd8616;
+      font-size: 12px;
+      font-weight: 1000;
+    }
+
+    .programacion.pendiente {
+      background: #fff5dc;
+      border-color: #ead7a6;
+      color: #94701d;
     }
 
     /* CONECTORES DE LA LLAVE */
@@ -643,6 +674,67 @@ function buscarPartido(partidos, etiqueta) {
 }
 
 /* =========================================================
+   PROGRAMACIÓN DE PARTIDOS
+   ========================================================= */
+
+function obtenerProgramacion(etiqueta, genero) {
+  const ronda = normalizar(etiqueta);
+  const sexo = normalizar(genero);
+  const clave = `${ronda}-${sexo}`;
+
+  const horarios = {
+    "REPECHAJE 1-MASCULINO": {
+      fecha: "DOMINGO 13 DE DICIEMBRE DE 2026",
+      hora: "11:00 AM"
+    },
+    "REPECHAJE 2-MASCULINO": {
+      fecha: "DOMINGO 13 DE DICIEMBRE DE 2026",
+      hora: "15:00"
+    },
+    "REPECHAJE 1-FEMENINO": {
+      fecha: "DOMINGO 13 DE DICIEMBRE DE 2026",
+      hora: "13:00"
+    },
+    "REPECHAJE 2-FEMENINO": {
+      fecha: "DOMINGO 13 DE DICIEMBRE DE 2026",
+      hora: "09:00 AM"
+    },
+    "SEMIFINAL 1-MASCULINO": {
+      fecha: "DOMINGO 20 DE DICIEMBRE DE 2026",
+      hora: "09:00 AM"
+    },
+    "SEMIFINAL 2-FEMENINO": {
+      fecha: "DOMINGO 20 DE DICIEMBRE DE 2026",
+      hora: "11:00 AM"
+    },
+    "SEMIFINAL 2-MASCULINO": {
+      fecha: "DOMINGO 20 DE DICIEMBRE DE 2026",
+      hora: "13:00"
+    },
+    "SEMIFINAL 1-FEMENINO": {
+      fecha: "DOMINGO 20 DE DICIEMBRE DE 2026",
+      hora: "15:00"
+    }
+  };
+
+  const horario = horarios[clave];
+
+  if (!horario) {
+    return `
+      <div class="programacion pendiente">
+        📅 FECHA Y HORA POR CONFIRMAR
+      </div>
+    `;
+  }
+
+  return `
+    <div class="programacion">
+      <span class="fecha">📅 ${horario.fecha}</span>
+      <span class="hora">🕒 ${horario.hora}</span>
+    </div>
+  `;
+}
+/* =========================================================
    TARJETA DE PARTIDO
    ========================================================= */
 
@@ -653,8 +745,10 @@ function tarjetaPartido(
   pendienteLocal = "Por definir",
   pendienteVisitante = "Por definir",
   localAlternativo = null,
-  visitanteAlternativo = null
+  visitanteAlternativo = null,
+  genero = ""
 ) {
+  const programacion = obtenerProgramacion(etiqueta, genero);
   const equipoLocalId = partido?.equipo_local_id ?? localAlternativo;
   const equipoVisitanteId = partido?.equipo_visitante_id ?? visitanteAlternativo;
 
@@ -665,6 +759,8 @@ function tarjetaPartido(
         <div class="partido-nombre">
           ${escapar(etiqueta)}
         </div>
+
+        ${programacion}
 
         ${mostrarEquipo(
           equipoLocalId,
@@ -728,6 +824,8 @@ function tarjetaPartido(
       <div class="partido-nombre">
         ${escapar(etiqueta)}
       </div>
+
+      ${programacion}
 
       ${mostrarEquipo(
         equipoLocalId,
@@ -1016,7 +1114,10 @@ function construirLlave(competencia, partidos, equipos, ranking) {
               "REPECHAJE 1",
               equipos,
               "2.º GRUPO B",
-              "3.º GRUPO A"
+              "3.º GRUPO A",
+              null,
+              null,
+              masculino ? "MASCULINO" : "FEMENINO"
             )}
           </div>
 
@@ -1030,7 +1131,8 @@ function construirLlave(competencia, partidos, equipos, ranking) {
               "1.º GRUPO A",
               "GANADOR REPECHAJE 1",
               primeroA,
-              null
+              null,
+              masculino ? "MASCULINO" : "FEMENINO"
             )}
           </div>
 
@@ -1051,7 +1153,10 @@ function construirLlave(competencia, partidos, equipos, ranking) {
               "FINAL",
               equipos,
               "GANADOR SEMIFINAL 1",
-              "GANADOR SEMIFINAL 2"
+              "GANADOR SEMIFINAL 2",
+              null,
+              null,
+              masculino ? "MASCULINO" : "FEMENINO"
             )}
 
             <div class="campeon">
@@ -1069,7 +1174,10 @@ function construirLlave(competencia, partidos, equipos, ranking) {
               "TERCER LUGAR",
               equipos,
               "PERDEDOR SEMIFINAL 1",
-              "PERDEDOR SEMIFINAL 2"
+              "PERDEDOR SEMIFINAL 2",
+              null,
+              null,
+              masculino ? "MASCULINO" : "FEMENINO"
             )}
 
           </div>
@@ -1090,7 +1198,8 @@ function construirLlave(competencia, partidos, equipos, ranking) {
               "1.º GRUPO B",
               "GANADOR REPECHAJE 2",
               primeroB,
-              null
+              null,
+              masculino ? "MASCULINO" : "FEMENINO"
             )}
           </div>
 
@@ -1102,7 +1211,10 @@ function construirLlave(competencia, partidos, equipos, ranking) {
               "REPECHAJE 2",
               equipos,
               "2.º GRUPO A",
-              "3.º GRUPO B"
+              "3.º GRUPO B",
+              null,
+              null,
+              masculino ? "MASCULINO" : "FEMENINO"
             )}
           </div>
 

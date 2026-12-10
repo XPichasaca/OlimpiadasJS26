@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101510">
+  <title>Sorteo de Horarios | Olimpiadas Juan Solano 2026</title>
+
+  <style>
+    :root {
+      --fondo: #101510;
+      --panel: #191f19;
+      --panel2: #222a22;
+      --dorado: #e3bd56;
+      --verde: #16864b;
+      --texto: #f5f5ed;
+      --suave: #b9c1b8;
+      --borde: #3a4538;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at top, #1b3926 0, transparent 48%),
+        var(--fondo);
+      color: var(--texto);
+      font-family: Arial, Helvetica, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 18px 15px;
+      text-align: center;
+      background: rgba(10, 18, 12, .94);
+      border-bottom: 2px solid var(--dorado);
+    }
+
+    header h1 {
+      margin: 0;
+      color: var(--dorado);
+      font-size: clamp(23px, 4vw, 38px);
+      letter-spacing: 2px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      color: var(--suave);
+      letter-spacing: 2px;
+      font-size: 12px;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      background: #171e17;
+      border-bottom: 1px solid var(--borde);
+    }
+
+    nav a {
+      color: var(--texto);
+      text-decoration: none;
+      padding: 9px 13px;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    nav a.activo {
+      background: var(--verde);
+      color: white;
+    }
+
+    main {
+      width: min(1150px, 94%);
+      margin: 25px auto 50px;
+    }
+
+    .portada {
+      text-align: center;
+      padding: 35px 15px;
+      border: 1px solid #536343;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 0%, #41633755, transparent 55%),
+        linear-gradient(135deg, #14291b, #101710);
+      box-shadow: 0 12px 35px #0008;
+    }
+
+    .portada .icono {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    .portada h2 {
+      color: var(--dorado);
+      font-size: clamp(26px, 5vw, 46px);
+      margin: 5px 0;
+      letter-spacing: 2px;
+    }
+
+    .portada p {
+      color: var(--suave);
+      line-height: 1.6;
+    }
+
+    .panel {
+      margin-top: 20px;
+      padding: 22px;
+      background: var(--panel);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+    }
+
+    .panel h3 {
+      margin-top: 0;
+      color: var(--dorado);
+    }
+
+    .configuracion {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      color: var(--suave);
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--borde);
+      background: #101710;
+      color: white;
+      font-size: 15px;
+    }
+
+    .acciones {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 14px 22px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    button:hover { transform: translateY(-2px); }
+    button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .btn-verde {
+      color: white;
+      background: var(--verde);
+    }
+
+    .btn-dorado {
+      color: #171710;
+      background: var(--dorado);
+    }
+
+    .btn-secundario {
+      color: white;
+      background: #343d34;
+      border: 1px solid #596456;
+    }
+
+    .estado {
+      margin-top: 15px;
+      text-align: center;
+      color: var(--suave);
+      min-height: 24px;
+      line-height: 1.5;
+    }
+
+    .contador {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .contador div {
+      background: var(--panel2);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .contador strong {
+      display: block;
+      font-size: 27px;
+      color: var(--dorado);
+    }
+
+    .contador span {
+      font-size: 12px;
+      color: var(--suave);
+    }
+
+    .escenario {
+      display: none;
+      margin-top: 20px;
+      padding: 25px 15px;
+      text-align: center;
+      border: 1px solid #76612c;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse at center, #3d572b66, transparent 65%),
+        #111b13;
+      overflow: hidden;
+    }
+
+    .escenario.visible { display: block; }
+
+    .escenario .etiqueta {
+      color: var(--dorado);
+      font-weight: bold;
+      letter-spacing: 3px;
+      font-size: 13px;
+    }
+
+    #animacion {
+      min-height: 100px;
+      display: grid;
+      place-items: center;
+      font-size: clamp(22px, 4vw, 35px);
+      font-weight: bold;
+      padding: 20px 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .girando {
+      animation: pulso .35s infinite alternate;
+    }
+
+    @keyframes pulso {
+      from { transform: scale(.96); opacity: .65; }
+      to { transform: scale(1.04); opacity: 1; }
+    }
+
+    .resultado {
+      margin-top: 20px;
+    }
+
+    .partido {
+      display: grid;
+      grid-template-columns: 75px 1fr 120px;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      margin-bottom: 10px;
+      background: var(--panel2);
+      border: 1px solid var(--borde);
+      border-left: 5px solid var(--verde);
+      border-radius: 10px;
+    }
+
+    .partido.femenino { border-left-color: #e58aaf; }
+    .partido.masculino { border-left-color: #68a9e8; }
+
+    .numero {
+      color: var(--dorado);
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .equipos {
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    .categoria {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 5px 8px;
+      border-radius: 20px;
+      margin-bottom: 5px;
+      background: #3b493a;
+    }
+
+    .hora {
+      text-align: right;
+      color: var(--dorado);
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .hora small {
+      display: block;
+      color: var(--suave);
+      font-size: 11px;
+      font-weight: normal;
+      margin-top: 5px;
+    }
+
+    .aviso {
+      padding: 13px;
+      border-radius: 9px;
+      background: #59451b44;
+      border: 1px solid #80672b;
+      color: #f1d98d;
+      line-height: 1.5;
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: var(--suave);
+      font-size: 12px;
+      border-top: 1px solid var(--borde);
+    }
+
+    @media (max-width: 650px) {
+      .configuracion { grid-template-columns: 1fr; }
+      .contador { grid-template-columns: 1fr 1fr 1fr; }
+      .partido {
+        grid-template-columns: 42px 1fr;
+      }
+      .hora {
+        grid-column: 2;
+        text-align: left;
+      }
+      .panel { padding: 15px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>OLIMPIADAS JUAN SOLANO 2026</h1>
+    <p>CAMPEONATO DE FÚTBOL</p>
+  </header>
+
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="equipos.html">Equipos</a>
+    <a href="partidos.html">Partidos</a>
+    <a href="tabla.html">Tabla de posiciones</a>
+    <a href="fase-final.html">Fase final</a>
+    <a href="sorteohorario.html" class="activo">Sorteo de partidos</a>
+  </nav>
+
+  <main>
+    <section class="portada">
+      <div class="icono">🏆</div>
+      <h2>SORTEO DE PARTIDOS</h2>
+      <p>
+        Asignación aleatoria de encuentros y horarios en vivo.<br>
+        Un sorteo transparente para todos los equipos.
+      </p>
+      <p><strong style="color:#e3bd56">¡QUE LA SUERTE DECIDA!</strong></p>
+    </section>
+
+    <section class="panel">
+      <h3>⚙️ Configuración del sorteo</h3>
+
+      <div class="configuracion">
+        <div>
+          <label for="fecha">Fecha de los encuentros</label>
+          <input type="date" id="fecha">
+        </div>
+        <div>
+          <label for="horaInicio">Hora del primer partido</label>
+          <input type="time" id="horaInicio" value="08:00">
+        </div>
+        <div>
+          <label for="intervalo">Minutos entre partidos</label>
+          <input type="number" id="intervalo" min="10" value="40">
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <label for="cancha">Cancha o escenario deportivo</label>
+        <input type="text" id="cancha" placeholder="Ej. Cancha principal">
+      </div>
+
+      <div class="contador">
+        <div>
+          <strong id="totalPartidos">0</strong>
+          <span>PARTIDOS</span>
+        </div>
+        <div>
+          <strong id="totalMujeres">0</strong>
+          <span>FEMENINOS</span>
+        </div>
+        <div>
+          <strong id="totalHombres">0</strong>
+          <span>MASCULINOS</span>
+        </div>
+      </div>
+
+      <div class="acciones">
+        <button class="btn-secundario" id="btnCargar">CARGAR PARTIDOS</button>
+        <button class="btn-verde" id="btnSortear" disabled>🎲 INICIAR SORTEO EN VIVO</button>
+        <button class="btn-dorado" id="btnGuardar" disabled>CONFIRMAR Y GUARDAR</button>
+      </div>
+
+      <div class="estado" id="estado">
+        Cargando información de los partidos...
+      </div>
+    </section>
+
+    <section class="escenario" id="escenario">
+      <div class="etiqueta">🎲 SORTEO ALEATORIO EN VIVO 🎲</div>
+      <div id="animacion">¡QUE COMIENCE EL SORTEO!</div>
+      <div id="progreso" style="color:#b9c1b8"></div>
+    </section>
+
+    <section class="panel resultado" id="panelResultado" style="display:none">
+      <h3>🏆 Resultado del sorteo</h3>
+      <div id="avisoAlternancia"></div>
+      <div id="listaResultados"></div>
+    </section>
+  </main>
+
+  <footer>
+    OLIMPIADAS JUAN SOLANO 2026 · SORTEO DE PARTIDOS
+  </footer>
+
+  <script type="module" src="./js/sorteohorario.js"></script>
+</body>
+</html>
