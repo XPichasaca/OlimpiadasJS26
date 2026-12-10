@@ -623,6 +623,169 @@ function aplicarEstilos() {
     font-size: 8px;
   }
 }
+  /* =========================================================
+   LLAVES EN CELULAR: DESPLAZAMIENTO HORIZONTAL
+   CONSERVA EL DISEÑO ORIGINAL DE ESCRITORIO
+   ========================================================= */
+
+@media screen and (max-width: 1050px) {
+
+  .genero {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  .llave {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+
+    padding: 12px 8px 20px;
+    box-sizing: border-box;
+
+    gap: 14px;
+
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color: #c49a38 #e5eaf0;
+  }
+
+  /* Rama izquierda: no se comprime */
+  .llave > .rama-izquierda {
+    order: 1;
+    display: grid !important;
+    grid-template-columns: 145px 145px !important;
+
+    flex: 0 0 302px !important;
+    width: 302px !important;
+    min-width: 302px !important;
+
+    gap: 12px;
+    scroll-snap-align: start;
+  }
+
+  /* Centro: final y tercer lugar */
+  .llave > .ronda-centro {
+    order: 2;
+    display: flex !important;
+    flex-direction: column !important;
+
+    flex: 0 0 190px !important;
+    width: 190px !important;
+    min-width: 190px !important;
+
+    margin: 0 !important;
+    gap: 18px;
+
+    scroll-snap-align: center;
+  }
+
+  /* Rama derecha: no se comprime */
+  .llave > .rama-derecha {
+    order: 3;
+    display: grid !important;
+    grid-template-columns: 145px 145px !important;
+
+    flex: 0 0 302px !important;
+    width: 302px !important;
+    min-width: 302px !important;
+
+    gap: 12px;
+    scroll-snap-align: start;
+  }
+
+  /* Evita que los cuadros se deformen */
+  .llave > .rama,
+  .llave > .ronda-centro {
+    flex-shrink: 0 !important;
+    box-sizing: border-box;
+  }
+
+  .llave .ronda {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Mantiene visibles las conexiones */
+  .rama-izquierda .ronda:first-child::after,
+  .rama-izquierda .ronda:last-child::after,
+  .rama-derecha .ronda:first-child::before,
+  .rama-derecha .ronda:last-child::before {
+    display: block;
+  }
+
+  /* Barra de desplazamiento visible */
+  .llave::-webkit-scrollbar {
+    height: 9px;
+  }
+
+  .llave::-webkit-scrollbar-track {
+    background: #e5eaf0;
+    border-radius: 10px;
+  }
+
+  .llave::-webkit-scrollbar-thumb {
+    background: #c49a38;
+    border-radius: 10px;
+  }
+}
+
+/* =========================================================
+   AJUSTE PARA TELÉFONOS PEQUEÑOS
+   ========================================================= */
+
+@media screen and (max-width: 550px) {
+
+  .llave > .rama-izquierda,
+  .llave > .rama-derecha {
+    grid-template-columns: 130px 130px !important;
+    flex-basis: 272px !important;
+    width: 272px !important;
+    min-width: 272px !important;
+  }
+
+  .llave > .ronda-centro {
+    flex-basis: 175px !important;
+    width: 175px !important;
+    min-width: 175px !important;
+  }
+
+  .llave .ronda {
+    padding: 6px;
+  }
+
+  .llave .equipo img,
+  .llave .escudo-vacio {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .llave .nombre {
+    font-size: 9px;
+  }
+
+  .llave .equipo strong {
+    width: 21px;
+    height: 21px;
+    flex-basis: 21px;
+  }
+}
   `;
 
   document.head.appendChild(estilos);
