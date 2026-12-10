@@ -786,6 +786,125 @@ function aplicarEstilos() {
     flex-basis: 21px;
   }
 }
+  /* =========================================================
+   LLAVES VERTICALES PARA CELULARES
+   ========================================================= */
+
+@media screen and (max-width: 550px) {
+
+  .genero {
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  .llave {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 0 !important;
+
+    width: 100% !important;
+    overflow: visible !important;
+    padding: 8px 0 !important;
+  }
+
+  /* RAMAS EN VERTICAL */
+  .rama {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 0 !important;
+  }
+
+  .rama-izquierda {
+    order: 1 !important;
+  }
+
+  .rama-derecha {
+    order: 3 !important;
+  }
+
+  /* SEMIFINALES Y REPECHAJES */
+  .rama .ronda {
+    width: 100% !important;
+    max-width: 340px !important;
+    margin: 0 auto 12px !important;
+    padding: 9px !important;
+    box-sizing: border-box;
+  }
+
+  /* QUITAR CONECTORES HORIZONTALES */
+  .rama .ronda::before,
+  .rama .ronda::after {
+    display: none !important;
+  }
+
+  /* CONECTOR VERTICAL ENTRE PARTIDOS */
+  .rama .ronda:not(:last-child)::after {
+    content: "↓";
+    display: flex !important;
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+
+    width: 100% !important;
+    height: 27px !important;
+
+    align-items: center;
+    justify-content: center;
+
+    color: #c49a38;
+    font-size: 25px;
+    font-weight: 900;
+    background: transparent;
+  }
+
+  /* CENTRO: FINAL Y TERCER LUGAR */
+  .ronda-centro {
+    order: 2 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 340px !important;
+
+    margin: 5px auto 18px !important;
+    gap: 15px !important;
+  }
+
+  .final-card,
+  .tercer-lugar {
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  /* TAMAÑO DE LOS EQUIPOS */
+  .equipo {
+    min-height: 42px;
+  }
+
+  .equipo img,
+  .escudo-vacio {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .nombre {
+    font-size: 10px;
+  }
+
+  .programacion {
+    font-size: 8px;
+  }
+}
   `;
 
   document.head.appendChild(estilos);
