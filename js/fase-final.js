@@ -456,90 +456,173 @@ function aplicarEstilos() {
       }
     }
 
-    /* CELULAR */
+    /* =========================================================
+   DISEÑO RESPONSIVO: LLAVES EN MÓVILES
+   ========================================================= */
 
-    @media(max-width:550px) {
-      #contenido {
-        padding: 7px;
-      }
+@media(max-width:1050px) {
 
-      .encabezado-copa {
-        gap: 7px;
-        padding: 9px;
-      }
+  .llave {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
 
-      .logo-copa {
-        width: 46px;
-        height: 46px;
-      }
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
 
-      .texto-encabezado h1 {
-        font-size: 14px;
-      }
+    padding: 8px 4px 15px;
+    box-sizing: border-box;
 
-      .texto-encabezado p {
-        font-size: 8px;
-      }
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
 
-      .genero {
-        padding: 9px;
-      }
+  .rama {
+    display: grid;
+    grid-template-columns: 145px 145px;
+    gap: 12px;
 
-      .titulo-genero {
-        padding: 10px;
-      }
+    flex: 0 0 302px;
+    min-width: 302px;
 
-      .titulo-genero h2 {
-        font-size: 16px;
-      }
+    align-items: center;
+    scroll-snap-align: start;
+  }
 
-      .rama {
-        gap: 12px;
-      }
+  .rama-izquierda {
+    order: 1;
+  }
 
-      .ronda {
-        padding: 7px;
-      }
+  .ronda-centro {
+    order: 2;
 
-      .ronda > h3 {
-        font-size: 10px;
-      }
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
 
-      .partido {
-        padding: 6px;
-      }
+    flex: 0 0 190px;
+    width: 190px;
+    min-width: 190px;
 
-      .partido-nombre {
-        font-size: 9px;
-      }
+    margin: 0;
+    scroll-snap-align: center;
+  }
 
-      .equipo {
-        gap: 4px;
-        min-height: 43px;
-      }
+  .rama-derecha {
+    order: 3;
+  }
 
-      .equipo img,
-      .escudo-vacio {
-        width: 34px;
-        height: 34px;
-        flex-basis: 34px;
-      }
+  .ronda {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
 
-      .nombre {
-        font-size: 9px;
-      }
+  .rama-izquierda .ronda:first-child::after,
+  .rama-izquierda .ronda:last-child::after,
+  .rama-derecha .ronda:first-child::before,
+  .rama-derecha .ronda:last-child::before {
+    display: block;
+  }
 
-      .equipo strong {
-        width: 22px;
-        height: 22px;
-        flex-basis: 22px;
-        font-size: 13px;
-      }
+  .final-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
 
-      .detalle {
-        font-size: 8px;
-      }
-    }
+  .tercer-lugar {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* =========================================================
+   AJUSTES PARA TELÉFONOS
+   ========================================================= */
+
+@media(max-width:550px) {
+
+  .genero {
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  .titulo-genero {
+    margin-bottom: 12px;
+  }
+
+  .llave {
+    gap: 10px;
+  }
+
+  .rama {
+    grid-template-columns: 130px 130px;
+    flex-basis: 272px;
+    min-width: 272px;
+    gap: 12px;
+  }
+
+  .ronda-centro {
+    flex-basis: 175px;
+    min-width: 175px;
+    width: 175px;
+  }
+
+  .ronda {
+    padding: 6px;
+  }
+
+  .ronda > h3 {
+    font-size: 10px;
+    min-height: 28px;
+  }
+
+  .partido {
+    padding: 6px;
+  }
+
+  .partido-nombre {
+    font-size: 9px;
+  }
+
+  .equipo {
+    gap: 4px;
+    min-height: 38px;
+  }
+
+  .equipo img,
+  .escudo-vacio {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .nombre {
+    font-size: 9px;
+  }
+
+  .equipo strong {
+    width: 21px;
+    height: 21px;
+    flex-basis: 21px;
+    font-size: 12px;
+  }
+
+  .programacion {
+    font-size: 8px;
+  }
+
+  .programacion .hora {
+    font-size: 11px;
+  }
+
+  .detalle {
+    font-size: 8px;
+  }
+}
   `;
 
   document.head.appendChild(estilos);
